@@ -286,7 +286,7 @@ body[data-route="home"]::before{content:"";position:fixed;inset:0 0 auto;height:
 .menu .it[aria-checked="true"]{font-weight:700}
 .menu .it .ck{margin-left:auto;color:var(--ok)}
 .menu .cap2{padding:8px 12px 2px;font:500 11px/1 var(--font-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
-.proto{font:500 11px/1 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:#8FA6C0;border:1px solid #2C4562;border-radius:99px;padding:5px 9px}
+
 
 .stepper-wrap{padding-top:16px}
 .stepper{display:flex;align-items:center;justify-content:center;gap:2px;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:12px;flex-wrap:nowrap;overflow-x:auto}
@@ -630,8 +630,13 @@ html{scrollbar-gutter:stable}
 .app>.foot{margin-top:auto}
 .page-head{border-bottom:3px double var(--ink);padding-bottom:21px}
 .page-head .h1{font-size:clamp(2.7rem,5vw,4.6rem);line-height:.98}
+.page-head--new .h1{margin-top:16px}
 .panel{border-radius:2px;box-shadow:none}
 .panel-band{background:var(--fjord);min-height:58px;border-bottom:3px double var(--paper)}
+.panel[data-paper="dagsavisen"] .panel-band{background:#C8161D}
+.panel[data-paper="frifagbevegelse"] .panel-band{background:#FF6900;color:var(--ink)}
+.panel[data-paper="frifagbevegelse"] .panel-name{color:var(--ink)}
+.panel[data-paper="frifagbevegelse"] .panel-tag{opacity:1}
 .panel-name{font-family:var(--font-display);font-size:1.55rem}
 .panel-body{padding:28px}
 .card{border-radius:3px;box-shadow:none}
@@ -651,12 +656,21 @@ html{scrollbar-gutter:stable}
 .app>.login{min-height:calc(100dvh - 82px)}
 .app .login-art{justify-content:center}
 .faq-i summary,.legal h2{font-family:var(--font-display)}
-/* Crossfade legal/info page changes without moving the masthead. */
-@keyframes editorialOut{to{opacity:0}}
-@keyframes editorialIn{from{opacity:0}to{opacity:1}}
-::view-transition-old(root){animation:180ms ease-in both editorialOut}
-::view-transition-new(root){animation:260ms ease-out both editorialIn}
-#root.route-enter{animation:260ms ease-out both editorialIn}
+/* One restrained page handoff for every route; keep the masthead in place. */
+@keyframes pageFadeOut{to{opacity:0;transform:translateY(-5px)}}
+@keyframes pageReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes mastheadOut{to{opacity:0}}
+@keyframes mastheadIn{from{opacity:0}to{opacity:1}}
+html.page-transition .lp-bar,html.page-transition .appbar{view-transition-name:site-masthead}
+html.page-transition::view-transition-old(root){animation:180ms ease-in both pageFadeOut}
+html.page-transition::view-transition-new(root){animation:280ms cubic-bezier(.2,.7,.2,1) both pageReveal}
+html.page-transition::view-transition-old(site-masthead){animation:180ms ease-in both mastheadOut}
+html.page-transition::view-transition-new(site-masthead){animation:220ms ease-out both mastheadIn}
+/* Fallback for browsers without View Transitions; never move the navbar. */
+#root.page-enter > .app > :not(.appbar):not(.login),
+#root.page-enter > .lp > :not(.lp-bar),
+#root.page-enter .login-art,#root.page-enter .login-main{animation:280ms cubic-bezier(.2,.7,.2,1) both pageReveal}
+#root.page-enter .login-main{animation-delay:45ms}
 /* Deliberately brief transitions; no parallax, persistent motion or scroll-linked heading. */
 .rv-on [data-rv]{transition-duration:.48s;transform:translateY(12px)}
 .lp .hero .up,.lp .hero .demo .news,.lp .hero .demo .devcol,.lp .display .ln>span{animation-duration:.65s}
@@ -729,7 +743,10 @@ html{scrollbar-gutter:stable}
 html.lenis{scroll-behavior:auto}
 @media (prefers-reduced-motion:reduce){
  .rv-on [data-rv]{opacity:1;transform:none;transition:none}
- ::view-transition-old(root),::view-transition-new(root),#root.route-enter{animation:none}
+ html.page-transition::view-transition-old(root),html.page-transition::view-transition-new(root),
+ html.page-transition::view-transition-old(site-masthead),html.page-transition::view-transition-new(site-masthead),
+ #root.page-enter > .app > :not(.appbar):not(.login),#root.page-enter > .lp > :not(.lp-bar),
+ #root.page-enter .login-art,#root.page-enter .login-main{animation:none}
 }
 
 </style>
@@ -852,15 +869,20 @@ let toastT;function toast(m){let t=$('.toast');if(!t){t=document.createElement('
 const ROUTES=['home','login','app','storyboard','voiceover','result','privacy','terms','legal','faq','contact'];
 const route=()=>{const h=location.hash.slice(1);return ROUTES.includes(h)?h:'home'};
 const go=r=>{if(location.hash==='#'+r)render();else location.hash=r};
-let lastRoute=null;
+let lastRoute=null,activeTransition=null,enterTimer=null;
 function render(keep){
  const r=route();
  if(['storyboard','voiceover','result'].includes(r)&&!S.cur){location.replace('#app');return}
- const enteringInfo=lastRoute!==null&&r!==lastRoute&&['privacy','terms','legal','faq','contact'].includes(r)&&!keep&&document.visibilityState==='visible'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(activeTransition){activeTransition.skipTransition();activeTransition=null}
+ document.documentElement.classList.remove('page-transition');
+ clearTimeout(enterTimer);
+ const animate=lastRoute!==null&&r!==lastRoute&&!keep&&document.visibilityState==='visible'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  const update=()=>{
+   if(route()!==r)return; // A newer navigation won while a snapshot was pending.
    T.clear();CLEAN.splice(0).forEach(f=>f());
-   const y=window.scrollY;
-   const v=VIEWS[r]();$('#root').innerHTML=v;
+   const y=window.scrollY,root=$('#root');
+   root.classList.remove('page-enter');
+   const v=VIEWS[r]();root.innerHTML=v;
    document.body.dataset.route=r;
    if(MOUNT[r])MOUNT[r]();
    window.__nmLenis?.resize();
@@ -871,21 +893,26 @@ function render(keep){
    window.__nmLenis?.reset();
    lastRoute=r;
  };
- if(enteringInfo&&document.startViewTransition)document.startViewTransition(update);
- else{
+ if(animate&&document.startViewTransition){
+   document.documentElement.classList.add('page-transition');
+   const transition=document.startViewTransition(update);
+   activeTransition=transition;
+   const clear=()=>{
+     if(activeTransition===transition){activeTransition=null;document.documentElement.classList.remove('page-transition')}
+   };
+   transition.finished.then(clear,clear);
+ }else{
    update();
-   if(enteringInfo){
-     const root=$('#root');root.classList.remove('route-enter');void root.offsetWidth;
-     root.classList.add('route-enter');
-     root.addEventListener('animationend',()=>root.classList.remove('route-enter'),{once:true});
-     setTimeout(()=>root.classList.remove('route-enter'),400);
+   if(animate){
+     const root=$('#root');root.classList.add('page-enter');
+     enterTimer=setTimeout(()=>root.classList.remove('page-enter'),380);
    }
  }
 }
 window.addEventListener('hashchange',()=>{S.menu=null;render()});
 
 /* ---------- shared chrome ---------- */
-function footer(){return `<footer class="foot"><div class="wrap foot-in"><div class="foot-brand">${wordmark()}<p>${flag()} Made in Norway</p></div><nav class="foot-nav" aria-label="Legal"><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#legal">AI &amp; Legal notice</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav><p class="copy">© 2026 NewsMotion</p></div></footer>`}
+function footer(){return `<footer class="foot"><div class="wrap foot-in"><div class="foot-brand">${wordmark()}<p>${flag()} Made in Norway</p></div><nav class="foot-nav" aria-label="Footer links"><a href="#privacy">Legal &amp; Privacy</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav><p class="copy">© 2026 NewsMotion</p></div></footer>`}
 const ornament=()=>`<div class="editorial-ornament" aria-hidden="true">
     <svg viewBox="0 0 150 30" xmlns="http://www.w3.org/2000/svg" fill="none">
         <path d="M0 15 H54 M96 15 H150" opacity="0.65" />
@@ -897,7 +924,7 @@ function headerHtml(){
  const pp=PAPERS[S.paper];
  const pm=S.menu==='paper'?`<div class="menu" role="menu"><div class="cap2">Newsroom</div>${Object.entries(PAPERS).map(([k,v])=>`<button class="it" role="menuitemradio" aria-checked="${k===S.paper}" data-act="setpaper" data-k="${k}"><i class="dot" style="background:${v.accent}"></i>${v.name}${k===S.paper?`<span class="ck">${ico('check',16)}</span>`:''}</button>`).join('')}<hr><p class="small" style="padding:4px 12px 8px">Administrators can switch newsroom. Members see only their own.</p></div>`:'';
  const um=S.menu==='user'?`<div class="menu" role="menu"><div class="who"><b>${esc(S.user.name)}</b><span class="pill" style="margin-top:6px">${S.user.role}</span></div><hr><a class="it" role="menuitem" href="#app" data-act="projects">Projects</a><button class="it" role="menuitem" data-act="logout">Log out</button></div>`:'';
- return `<div class="wrap appbar-in"><a class="brand" href="#app" aria-label="NewsMotion, new video">${wordmark()}</a>${ornament()}<div class="appbar-right"><span class="proto">Prototype</span>
+ return `<div class="wrap appbar-in"><a class="brand" href="#app" aria-label="NewsMotion, new video">${wordmark()}</a>${ornament()}<div class="appbar-right">
  <div class="dd"><button class="papersw" data-act="menu" data-m="paper" aria-haspopup="menu" aria-expanded="${S.menu==='paper'}" data-paper="${S.paper}" aria-label="Switch newsroom"><i class="dot"></i><span>${pp.name}</span>${ico('chev',14)}</button>${pm}</div>
  <div class="dd"><button class="avatar" data-act="menu" data-m="user" aria-haspopup="menu" aria-expanded="${S.menu==='user'}" aria-label="Account menu">${S.user.ini}</button>${um}</div></div></div>`}
 function refreshHeader(){const h=$('.appbar');if(h)h.innerHTML=headerHtml()}
@@ -1022,7 +1049,7 @@ function projectsHtml(){
   <div class="proj-actions"><button class="ib" data-act="open" data-id="${p.id}" data-to="storyboard" title="Storyboard" aria-label="Open storyboard">${ico('doc',18)}</button><button class="ib" data-act="open" data-id="${p.id}" data-to="voiceover" ${p.done.vo?'':'disabled'} title="Voice recording" aria-label="Open voice recording">${ico('mic',18)}</button><button class="ib" data-act="open" data-id="${p.id}" data-to="result" ${p.done.vid?'':'disabled'} title="Final video" aria-label="Open final video">${ico('film',18)}</button></div>${del}</article>`}).join('')}
 VIEWS.app=()=>{
  const p=PAPERS[S.paper];
- return shell(`<div class="page-head"><p class="eyebrow">The newsroom desk / New story</p><h1 class="h1">New video</h1><p class="sub">Create a vertical news video from a ${p.name==='NewsMotion'?'news':p.name} article.</p></div>
+ return shell(`<div class="page-head page-head--new"><p class="eyebrow">The newsroom desk / New story</p><h1 class="h1">New video</h1><p class="sub">Create a vertical news video from a ${p.name==='NewsMotion'?'news':p.name} article.</p></div>
  <section class="panel" data-paper="${S.paper}"><div class="panel-band"><span class="panel-name ${p.cls}">${p.name}</span><span class="panel-tag">Article to video</span></div>
  <form class="panel-body" id="urlform" novalidate><label class="lbl" for="url">${p.name==='NewsMotion'?'Article':p.name+' article'} URL</label><input id="url" class="inp" type="url" inputmode="url" autocomplete="off" placeholder="https://www.${p.domain||'example.com'}/…" value="${esc(S.url)}"><p class="hint" id="urlhint" aria-live="polite"></p>
  <div class="row"><button class="btn btn-paper" id="urlgo" type="submit" disabled>Continue ${ico('arrow')}</button><button type="button" class="btn btn-quiet" data-act="example">Use an example link</button></div></form></section>
