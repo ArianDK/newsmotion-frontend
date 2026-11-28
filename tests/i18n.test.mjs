@@ -70,6 +70,19 @@ test('newsroom controls have stable IDs and reversible locale labels', () => {
   assert.equal(localizedData('nb').MOTIONS[0][1], 'Automatisk');
 });
 
+test('front-page process preview uses generic article URL and bilingual continue label', () => {
+  const app = readFileSync(new URL('../assets/js/app.js', import.meta.url), 'utf8');
+  const flow = app.match(/<section class="sec" id="flow"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(flow);
+  assert.match(flow, /https:\/\/www\.yourpaper\.com\/article\/…/);
+  assert.doesNotMatch(flow, /https:\/\/www\.dinavis\.no\/dinartikkel\/…/);
+  assert.equal(translateText('https://www.yourpaper.com/article/…', 'nb'), 'https://www.dinavis.no/dinartikkel/…');
+  assert.equal(translateText('https://www.yourpaper.com/article/…', 'en'), 'https://www.yourpaper.com/article/…');
+  assert.match(flow, /class="b">Continue \$\{ico\('arrow',12\)\}/);
+  assert.equal(translateText('Continue ', 'nb'), 'Fortsett ');
+  assert.equal(translateText('Continue ', 'en'), 'Continue ');
+});
+
 test('front-page sample story and animated captions follow the selected language', () => {
   const no = sampleStory('nb'), en = sampleStory('en');
   assert.equal(no.title, 'Voksne tar fagbrev i stadig større grad');

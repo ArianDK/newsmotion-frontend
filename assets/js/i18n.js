@@ -38,6 +38,7 @@ export const nb = Object.freeze({
   'Four steps. Each one can be edited before you move on.':'Fire steg. Du kan redigere hvert av dem før du går videre.',
   'STEP 1':'STEG 1', 'STEP 2':'STEG 2', 'STEP 3':'STEG 3', 'STEP 4':'STEG 4',
   'Paste the article link':'Lim inn artikkellenken',
+  'https://www.yourpaper.com/article/…':'https://www.dinavis.no/dinartikkel/…',
   "NewsMotion reads the article's text and images. No copying, no export.":'NewsMotion henter tekst og bilder fra artikkelen. Du slipper å kopiere eller eksportere.',
   'Shape the storyboard':'Generert storyboard',
   'Scenes with narration, image and motion are drafted for you. Rewrite, reorder and restyle captions.':'Du får et utkast til scener med fortellertekst, bilder og bevegelse. Skriv om, endre rekkefølge og tilpass tekstingen.',
