@@ -137,12 +137,8 @@ body[data-route="home"]::before{content:"";position:fixed;inset:0 0 auto;height:
 .lp-bar.stuck{background:color-mix(in srgb,var(--snow) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom-color:var(--line)}
 .hero{position:relative;overflow:hidden;display:flex;flex-direction:column;min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 .hero-main{position:relative;z-index:1;flex:1;display:flex;align-items:center;width:100%;padding-top:calc(var(--nav-h) + 8px);padding-bottom:104px}
-.lp-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;height:100%}
-.lp-nav .brand{justify-self:start}
-.lp-nav nav{display:flex;align-items:center;justify-content:center;gap:8px}
+.lp-nav{display:flex;align-items:center;justify-content:center;height:100%;position:relative}
 #features,#about{scroll-margin-top:calc(var(--nav-h) + 16px)}
-.lp-nav .lnk{padding:8px 12px;font-weight:500;color:var(--ink2);text-decoration:none;border-radius:8px;border:0;background:none}
-.lp-nav .lnk:hover{color:var(--ink)}
 .hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;width:100%}
 .display{font:500 clamp(3.1rem,7.4vw,6.4rem)/.96 var(--font-display);letter-spacing:-.035em;margin:0;text-wrap:balance}
 .display .ln{display:block;overflow:hidden;padding:0 .05em .16em;margin:0 -.05em -.16em}
@@ -486,7 +482,6 @@ a.step:hover{background:var(--snow);color:var(--ink)}
   .page{padding-top:32px}
   .panel-body{padding:18px}
   .panel-band{padding:0 18px}
-  .lp-nav .lnk{display:none}
   .navrow .btn,.ab-right .btn{flex:1}
   .ab-left,.ab-right{width:100%}
   .ab-left .btn{flex:none}
@@ -553,16 +548,12 @@ html{scrollbar-gutter:stable}
 .lp{--nav-h:82px;overflow-x:clip}
 .lp-bar{height:var(--nav-h);margin-bottom:calc(var(--nav-h)*-1);background:var(--fjord);border-bottom:1px solid var(--fjord-ink)!important}
 .lp-bar.stuck{background:var(--fjord);backdrop-filter:none;-webkit-backdrop-filter:none}
-.lp-nav{grid-template-columns:1fr auto 1fr;position:relative;max-width:1380px}
+.lp-nav{max-width:1380px}
 .lp-nav::before,.lp-nav::after,.appbar-in::before,.appbar-in::after{content:"";position:absolute;bottom:11px;height:1px;background:rgba(248,245,236,.35);width:calc(50% - 140px);pointer-events:none}
 .lp-nav::before{left:0}.lp-nav::after{right:0}
 .appbar-in::before{left:0}.appbar-in::after{right:0}
-.lp-nav .brand{font-size:1.05rem;color:var(--fjord-ink)}.lp-nav .wm{font-size:1.65rem}
-.lp-nav nav{gap:22px}.lp-nav .lnk{font:600 11px/1 var(--font-ui);letter-spacing:.17em;text-transform:uppercase;color:var(--fjord-ink);border-radius:0;padding:14px 2px;position:relative}
-.lp-nav .lnk:hover{color:#fff}
-.lp-nav .lnk::after{content:"";position:absolute;bottom:7px;left:2px;right:2px;height:1px;background:var(--accent);transform:scaleX(0);transition:transform .25s ease}
-.lp-nav .lnk:hover::after{transform:scaleX(1)}
-.lp-nav .edition{justify-self:end;font:600 11px/1.3 var(--font-mono);letter-spacing:.045em;color:var(--fjord-ink);text-align:right}
+.lp-nav .brand,.appbar-in .brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1}
+.lp-nav .brand{font-size:1.05rem;color:var(--fjord-ink)}.lp-nav .wm{font-size:1.85rem}
 .lp .hero{background:var(--paper);min-height:100svh;min-height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:hidden}
 
 .lp .hero-main{padding-top:calc(var(--nav-h) + 42px);padding-bottom:102px;align-items:stretch}
@@ -621,11 +612,8 @@ html{scrollbar-gutter:stable}
 .foot .wm{font-size:1.4rem}.foot-nav a{font-weight:600}
 /* Signed-in workspace: an efficient editorial desk, not a marketing newspaper. */
 .appbar{background:var(--fjord);border-bottom:1px solid var(--fjord-ink)}
-.appbar-in{min-height:81px;max-width:1380px;position:relative}
-.appbar .wm{font-size:1.65rem}
-.editorial-ornament{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:270px;height:39px;color:#eeeae0;pointer-events:none;display:flex;align-items:center}
-.editorial-ornament::before,.editorial-ornament::after{content:"";height:1px;background:currentColor;opacity:.65;flex:1}
-.editorial-ornament svg{display:block;width:150px;height:30px;flex:none;stroke:currentColor;stroke-width:.85;stroke-linecap:round;stroke-linejoin:round}
+.appbar-in{min-height:81px;max-width:1380px;position:relative;justify-content:flex-end}
+.appbar .wm{font-size:1.85rem}
 .app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .app>.page{flex:1 0 auto;width:100%}
 .app>.foot{margin-top:auto}
@@ -682,10 +670,7 @@ html.page-transition::view-transition-new(site-masthead){animation:220ms ease-ou
  .lp .feat{grid-template-columns:1fr 1fr;gap:28px}
 }
 @media(max-width:720px){
- .lp{--nav-h:65px}.lp-nav{grid-template-columns:minmax(0,1fr) auto;gap:12px}.lp-nav nav{display:none}.lp-nav .wm{font-size:1.35rem}.appbar-in{min-height:64px}.appbar .wm{font-size:1.35rem}
- .editorial-ornament{width:100px;height:20px}
- .editorial-ornament::before,.editorial-ornament::after{display:none}
- .editorial-ornament svg{width:100%;height:100%}
+ .lp{--nav-h:65px}.lp-nav .wm{font-size:1.45rem}.appbar-in{min-height:64px}.appbar .wm{font-size:1.45rem}
  .app>.login{min-height:calc(100dvh - 65px)}
  .lp-nav::before,.lp-nav::after,.appbar-in::before,.appbar-in::after{display:none}
  .lp .hero-main{padding-top:calc(var(--nav-h) + 26px);padding-bottom:79px}
@@ -708,13 +693,16 @@ html.page-transition::view-transition-new(site-masthead){animation:220ms ease-ou
 @media(max-width:520px){
  .appbar .papersw span{display:none}
  .appbar .papersw{padding:7px 9px}
- .editorial-ornament{width:80px;height:20px}
+}
+@media(max-width:380px){
+ .lp-nav .wm,.appbar .wm{font-size:1.18rem}
 }
 @media(max-width:365px){
- .editorial-ornament{width:60px}
+ .appbar-right{gap:6px}
+ .appbar .papersw{gap:6px;padding:7px 6px}
 }
 @media(max-width:350px){
- .lp-nav .wm,.appbar .wm{font-size:1.1rem}
+ .lp-nav .wm,.appbar .wm{font-size:.96rem}
 }
 @media(max-width:440px){
  .lp .hero-main{padding-top:calc(var(--nav-h) + 19px)}
@@ -914,18 +902,11 @@ window.addEventListener('hashchange',()=>{S.menu=null;render()});
 
 /* ---------- shared chrome ---------- */
 function footer(){return `<footer class="foot"><div class="wrap foot-in"><div class="foot-brand">${wordmark()}<p>${flag()} Made in Norway</p></div><nav class="foot-nav" aria-label="Footer links"><a href="#privacy">Legal &amp; Privacy</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav><p class="copy">© 2026 NewsMotion</p></div></footer>`}
-const ornament=()=>`<div class="editorial-ornament" aria-hidden="true">
-    <svg viewBox="0 0 150 30" xmlns="http://www.w3.org/2000/svg" fill="none">
-        <path d="M0 15 H54 M96 15 H150" opacity="0.65" />
-        <path d="M75 4 L86 15 L75 26 L64 15 Z" />
-        <path d="M75 11 L79 15 L75 19 L71 15 Z" fill="currentColor" />
-    </svg>
-</div>`;
 function headerHtml(){
  const pp=PAPERS[S.paper];
  const pm=S.menu==='paper'?`<div class="menu" role="menu"><div class="cap2">Newsroom</div>${Object.entries(PAPERS).map(([k,v])=>`<button class="it" role="menuitemradio" aria-checked="${k===S.paper}" data-act="setpaper" data-k="${k}"><i class="dot" style="background:${v.dotColor||v.accent}"></i>${v.name}${k===S.paper?`<span class="ck">${ico('check',16)}</span>`:''}</button>`).join('')}<hr><p class="small" style="padding:4px 12px 8px">Administrators can switch newsroom. Members see only their own.</p></div>`:'';
  const um=S.menu==='user'?`<div class="menu" role="menu"><div class="who"><b>${esc(S.user.name)}</b><span class="pill" style="margin-top:6px">${S.user.role}</span></div><hr><a class="it" role="menuitem" href="#app" data-act="projects">Projects</a><button class="it" role="menuitem" data-act="logout">Log out</button></div>`:'';
- return `<div class="wrap appbar-in"><a class="brand" href="#app" aria-label="NewsMotion, new video">${wordmark()}</a>${ornament()}<div class="appbar-right">
+ return `<div class="wrap appbar-in"><a class="brand" href="#app" data-act="brand-top" aria-label="NewsMotion, new video">${wordmark()}</a><div class="appbar-right">
  <div class="dd"><button class="papersw" data-act="menu" data-m="paper" aria-haspopup="menu" aria-expanded="${S.menu==='paper'}" data-paper="${S.paper}" aria-label="Switch newsroom"><i class="dot" style="background:${pp.dotColor||pp.accent}"></i><span>${pp.name}</span>${ico('chev',14)}</button>${pm}</div>
  <div class="dd"><button class="avatar" data-act="menu" data-m="user" aria-haspopup="menu" aria-expanded="${S.menu==='user'}" aria-label="Account menu">${S.user.ini}</button>${um}</div></div></div>`}
 function refreshHeader(){const h=$('.appbar');if(h)h.innerHTML=headerHtml()}
@@ -950,7 +931,7 @@ const phoneHtml=(attrs='')=>`<div class="phone" ${attrs}><div class="art" data-m
 /* ---------- LANDING ---------- */
 const SENT=BASE.map(s=>s.text);
 VIEWS.home=()=>`<div class="lp">
- <header class="lp-bar"><div class="wrap lp-nav"><a href="#home" class="brand" aria-label="NewsMotion">${wordmark()}</a><nav aria-label="Main"><button class="lnk" data-act="scroll" data-t="#flow">How it works</button><button class="lnk" data-act="scroll" data-t="#features">Features</button><button class="lnk" data-act="scroll" data-t="#about">About</button></nav><span aria-hidden="true"></span></div></header>
+ <header class="lp-bar"><div class="wrap lp-nav"><a href="#home" class="brand" data-act="brand-top" aria-label="NewsMotion home">${wordmark()}</a></div></header>
  <section class="hero">
   <div class="wrap hero-main">
    <div class="hero-grid">
@@ -1279,7 +1260,7 @@ legal:{title:'AI & Legal notice',intro:'Who we are, where AI is used in NewsMoti
 };
 const ph=t=>esc(t).replace(/\[(.+?)\]/g,'<mark class="ph">[$1]</mark>');
 VIEWS.privacy=()=>legalView('privacy');VIEWS.terms=()=>legalView('terms');VIEWS.legal=()=>legalView('legal');
-const publicHeader=(showSignIn=true)=>`<header class="appbar"><div class="wrap appbar-in"><a class="brand" href="#home" aria-label="NewsMotion home">${wordmark()}</a>${ornament()}${showSignIn?'<div class="appbar-right"><a class="btn btn-ghost" style="background:transparent;color:#fff;border-color:#2C4562" href="#login">Sign in</a></div>':''}</div></header>`;
+const publicHeader=(showSignIn=true)=>`<header class="appbar"><div class="wrap appbar-in"><a class="brand" href="#home" aria-label="NewsMotion home">${wordmark()}</a>${showSignIn?'<div class="appbar-right"><a class="btn btn-ghost" style="background:transparent;color:#fff;border-color:#2C4562" href="#login">Sign in</a></div>':''}</div></header>`;
 
 /* ---------- FAQ + CONTACT ---------- */
 const MAIL='hello@newsmotion.dev';
@@ -1329,6 +1310,12 @@ const ACT={
  setpaper(t){S.paper=t.dataset.k;S.menu=null;S.url='';render(true)},
  logout(){S.menu=null;go('home')},
  projects(){S.menu=null;refreshHeader();if(route()==='app'){setTimeout(()=>$('#recent')&&$('#recent').scrollIntoView({behavior:'smooth'}),0)}},
+ 'brand-top'(t,e){if(route()!==t.hash.slice(1))return;e.preventDefault();
+  const immediate=matchMedia('(prefers-reduced-motion: reduce)').matches||document.visibilityState!=='visible';
+  if(window.__nmLenis)window.__nmLenis.scrollTo(0,{immediate});
+  else if(immediate)window.scrollTo(0,0);
+  else window.scrollTo({top:0,behavior:'smooth'});
+ },
  scroll(t){const e=$(t.dataset.t);if(!e)return;
   if(window.__nmLenis)window.__nmLenis.scrollTo(e,{offset:-($('.lp-bar')?.offsetHeight||0)-12});
   else e.scrollIntoView({behavior:'smooth',block:'start'});
