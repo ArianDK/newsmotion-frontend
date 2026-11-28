@@ -62,7 +62,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* wordmark */
 .wm{font:600 1.65rem/1 var(--font-display);letter-spacing:-.02em;display:inline-flex;align-items:center;white-space:nowrap}
 .wm-o{width:.8em;height:.8em;margin:0 .01em 0 .02em}
-.wm-bar{width:2px;height:1em;background:currentColor;margin-left:.2em;display:inline-block}
+
 .flag{width:20px;height:14px;border-radius:2px;flex:none}
 
 /* buttons + fields */
@@ -769,7 +769,7 @@ const P={
  type:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'
 };
 const ico=(n,s=18)=>`<svg class="ico" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
-const wordmark=()=>`<span class="wm" role="img" aria-label="NewsMotion">NewsM<svg class="wm-o" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9.6 7.4v9.2l7.4-4.6z" fill="currentColor"/></svg>tion<i class="wm-bar"></i></span>`;
+const wordmark=()=>`<span class="wm" role="img" aria-label="NewsMotion">NewsM<svg class="wm-o" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.4" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M9.6 7.4v9.2l7.4-4.6z" fill="currentColor"/></svg>tion</span>`;
 const flag=()=>`<svg class="flag" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" fill="#BA0C2F"/><path d="M0 8h22M8 0v16" stroke="#fff" stroke-width="4"/><path d="M0 8h22M8 0v16" stroke="#00205B" stroke-width="2"/></svg>`;
 
 /* ---------- sample imagery (illustrations standing in for article photos) ---------- */
