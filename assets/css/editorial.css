@@ -1,0 +1,246 @@
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical],
+.lenis [data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+.lenis.lenis-autoToggle {
+  transition-property: overflow;
+  transition-duration: 1ms;
+  transition-behavior: allow-discrete;
+}
+
+/* NewsMotion / The Editorial Edition — reversible visual exploration.
+   This stylesheet intentionally sits after Claude's original CSS. */
+:root{
+  --snow:#f3f0e8;--paper:#fffdf8;--ink:#202622;--ink2:#4c554f;--mute:#667169;
+  --line:#d7d3c7;--line2:#bbb9ac;--fjord:#20332e;--fjord-ink:#f8f5ec;
+  --accent:#a7342d;--accent-text:#932d27;--accent-soft:#f4e8df;
+  --blue:#355e54;--sky:#e9ede4;--ok:#32624b;--ok-soft:#e3eee6;
+  --contour:transparent;--shadow:0 16px 40px -30px rgba(28,40,31,.24);
+  --font-display:'Newsreader',Georgia,serif;--font-ui:'Hanken Grotesk',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --snow:#171e1b;--paper:#202923;--ink:#f1efe5;--ink2:#c6cabd;--mute:#9fa99e;
+  --line:#405048;--line2:#607168;--fjord:#121d18;--fjord-ink:#f1efe5;
+  --accent:#e08c7b;--accent-text:#f2a18c;--accent-soft:#3b2b28;
+  --blue:#a6cfbd;--sky:#26392e;--ok:#8fc7a1;--ok-soft:#1e3a2a;
+  --shadow:0 16px 40px -30px rgba(0,0,0,.7);
+}}
+/* Keep the masthead centered even on pages too short to need a scrollbar. */
+html{scrollbar-gutter:stable}
+.lp{--nav-h:82px;overflow-x:clip}
+.lp-bar{height:var(--nav-h);margin-bottom:calc(var(--nav-h)*-1);background:var(--fjord);border-bottom:1px solid var(--fjord-ink)!important}
+.lp-bar.stuck{background:var(--fjord);backdrop-filter:none;-webkit-backdrop-filter:none}
+.lp-nav{max-width:1380px}
+.lp-nav::before,.lp-nav::after,.appbar-in::before,.appbar-in::after{content:"";position:absolute;bottom:11px;height:1px;background:rgba(248,245,236,.35);width:calc(50% - 140px);pointer-events:none}
+.lp-nav::before{left:0}.lp-nav::after{right:0}
+.appbar-in::before{left:0}.appbar-in::after{right:0}
+.lp-nav .brand,.appbar-in .brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1}
+.lp-nav .brand{font-size:1.05rem;color:var(--fjord-ink)}.lp-nav .wm{font-size:1.85rem}
+.lp .hero{background:var(--paper);min-height:100svh;min-height:calc(100svh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:hidden}
+
+.lp .hero-main{padding-top:calc(var(--nav-h) + 42px);padding-bottom:102px;align-items:stretch}
+.lp .hero-main>.wrap{max-width:1380px}
+.lp .hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,3vw,48px);align-items:center}
+.lp .hero-copy{position:relative;padding-block:8px 18px}
+.lp .edition-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 13px;border-bottom:1px solid var(--ink);font:600 11px/1.3 var(--font-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);margin-bottom:29px}
+.lp .edition-line span:last-child{color:var(--accent-text)}
+.lp .display{font-size:clamp(4.1rem,7vw,8rem);line-height:1;letter-spacing:-.04em;max-width:850px}
+.lp .display .ln{overflow:visible;padding:0 .12em .1em;margin:0 -.12em -.1em}
+.lp .display .ln>span{animation-name:headlineEnter}
+@keyframes headlineEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.lp .display em{color:var(--ink);font-style:italic;font-weight:400}
+.lp .hero-deck{font:400 clamp(1.18rem,1.5vw,1.48rem)/1.44 var(--font-display);max-width:34ch;color:var(--ink2);margin:28px 0 0}
+.lp .hero-byline{display:flex;align-items:center;gap:12px;margin-top:28px;border-top:1px solid var(--line);padding-top:12px;font:500 11px/1.3 var(--font-mono);color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.lp .hero-byline i{height:3px;width:3px;background:var(--accent);border-radius:50%}
+.lp .hero-actions{margin-top:32px;gap:14px}
+.lp .hero .btn-primary{background:var(--fjord);color:var(--fjord-ink)}
+.lp .hero .btn-primary:hover{background:var(--accent)}
+.lp .hero .btn-ghost{background:transparent;border-color:var(--ink);color:var(--ink)}
+.lp .demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(165px, .62fr);gap:0;max-width:690px;width:100%;align-items:end;justify-self:center;position:relative;padding:0 0 27px 0}
+.lp .news{max-height:470px;border-radius:0;border:1px solid var(--ink);padding:18px 18px 38px;background:var(--paper);box-shadow:10px 10px 0 var(--line);transform:rotate(-2deg);z-index:1}
+.lp .news::after{height:85px}
+.lp .news .kicker{color:var(--accent-text);border-bottom:1px solid var(--ink);padding-bottom:10px;margin-bottom:12px;font-weight:700}
+.lp .news-h{font-size:1.85rem;line-height:1.04}
+.lp .news .by{font:500 10px var(--font-mono);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line);padding-bottom:10px}
+.lp .news p.t{font-size:14px;line-height:1.38;text-align:justify}
+.lp .demo .devcol{position:relative;z-index:2;margin-left:-15px;transform:rotate(3deg);align-self:end}
+.lp .demo .device{width:100%;max-width:260px;border-radius:15px;padding:6px;box-shadow:0 20px 45px -18px rgba(0,0,0,.52)}
+.lp .demo .device .phone{border-radius:10px}
+.lp .demo-lab{display:none}
+.lp .cue{bottom:24px;color:var(--ink);letter-spacing:.12em}.lp .cue i{height:27px}.lp .cue i::after{background:var(--accent)}
+.lp .facts{gap:10px 21px;margin-top:23px;color:var(--ink2)}
+.lp .facts li+li::before{content:"/";margin-right:20px;color:var(--accent-text)}
+.lp .sec{padding-block:clamp(68px,8vw,116px)}
+.lp .sec-head{max-width:760px;margin-bottom:42px}
+.lp .eyebrow{font-family:var(--font-mono);color:var(--accent-text);font-size:11px;letter-spacing:.12em}
+.lp .sec .h2{font-size:clamp(2.9rem,5vw,5.3rem);line-height:.99;margin-top:15px!important}
+.lp .sec .sub{font-family:var(--font-display);font-size:1.25rem;max-width:52ch}
+.lp .flow{border-top:3px double var(--ink);border-bottom:1px solid var(--ink);gap:0}
+.lp .flow>div{padding:25px 22px 27px 0}.lp .flow>div+div{padding-left:22px}
+.lp .flow .n{font-weight:700}.lp .flow h3{font-size:1.6rem;line-height:1.08}.lp .flow p{min-height:6em}
+.lp .mini{border-radius:0;background:var(--paper);border-color:var(--line);height:120px}
+.lp .feat{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:60px;align-items:start}
+.lp .feat>div:first-child{position:static}
+.lp .feat .h2{margin-top:0!important}
+.lp .feat li{grid-template-columns:1fr;gap:9px;padding:23px 0}
+.lp .feat li .ic{display:none}
+.lp .feat li:nth-child(1)::before,.lp .feat li:nth-child(2)::before,.lp .feat li:nth-child(3)::before,.lp .feat li:nth-child(4)::before{font:600 11px/1 var(--font-mono);color:var(--accent-text);letter-spacing:.08em}
+.lp .feat li:nth-child(1)::before{content:"01 / EDIT"}.lp .feat li:nth-child(2)::before{content:"02 / RECORD"}.lp .feat li:nth-child(3)::before{content:"03 / SYNTHESISE"}.lp .feat li:nth-child(4)::before{content:"04 / FINISH"}
+html[lang="nb"] .lp .feat li:nth-child(1)::before{content:"01 / REDIGER"}
+html[lang="nb"] .lp .feat li:nth-child(2)::before{content:"02 / SPILL INN"}
+html[lang="nb"] .lp .feat li:nth-child(3)::before{content:"03 / GENERER STEMME"}
+html[lang="nb"] .lp .feat li:nth-child(4)::before{content:"04 / FULLFØR"}
+.lp .feat h3{font-size:1.7rem}.lp .feat p{max-width:52ch}
+.lp #about{border-top:1px solid var(--ink);background:var(--paper)}
+.lp .trust{align-items:center;margin-bottom:52px}.lp .trust .big{font-size:clamp(2.7rem,4.7vw,5rem)}
+.lp .cols3{border-top:3px double var(--ink)}.lp .cols3>div{padding-top:22px}
+.lp .ctaband{background:var(--fjord)}.lp .ctaband .btn{background:var(--paper);color:var(--fjord)}
+.lp .foot,.foot{background:var(--paper);border-top:1px solid var(--ink)}
+.foot .wm{font-size:1.4rem}.foot-nav a{font-weight:600}
+/* Signed-in workspace: an efficient editorial desk, not a marketing newspaper. */
+.appbar{background:var(--fjord);border-bottom:1px solid var(--fjord-ink)}
+/* On login, the left half of the navbar meets the same green panel. */
+.login-page .appbar{border-image:linear-gradient(to right,var(--fjord) 50%,var(--fjord-ink) 50%) 1}
+@media (max-width:980px){.login-page .appbar{border-image:none;border-bottom-color:var(--fjord)}}
+.appbar-in{min-height:81px;max-width:1380px;position:relative;justify-content:flex-end}
+.appbar .wm{font-size:1.85rem}
+.app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.app>.page{flex:1 0 auto;width:100%}
+.app>.foot{margin-top:auto}
+.page-head{border-bottom:3px double var(--ink);padding-bottom:21px}
+.page-head .h1{font-size:clamp(2.7rem,5vw,4.6rem);line-height:.98}
+.page-head--new .h1{margin-top:16px}
+.panel{border-radius:2px;box-shadow:none}
+.panel-band{background:var(--fjord);min-height:58px;border-bottom:3px double var(--paper)}
+.panel[data-paper="dagsavisen"] .panel-band{background:#C8161D}
+.panel[data-paper="frifagbevegelse"] .panel-band{background:#FF6900;color:var(--ink)}
+.panel[data-paper="frifagbevegelse"] .panel-name{color:var(--ink)}
+.panel[data-paper="frifagbevegelse"] .panel-tag{opacity:1}
+.panel-name{font-family:var(--font-display);font-size:1.55rem}
+.panel-body{padding:28px}
+.card{border-radius:3px;box-shadow:none}
+.recent{margin-top:50px}.recent .eyebrow{border-bottom:1px solid var(--ink);padding-bottom:11px;color:var(--ink)}
+.proj{border:0;border-bottom:1px solid var(--line);margin:0;background:transparent;border-radius:0;padding:16px 8px}
+.proj-title{font-size:1.3rem}
+.stepper{border-radius:2px;border:0;border-bottom:1px solid var(--line2);background:transparent}
+.step[aria-current="step"]{border-radius:2px}
+.btn,.inp,.ib,.papersw{border-radius:3px}
+.btn-primary{background:var(--fjord)}.btn-primary:hover:not(:disabled){background:var(--accent)}
+.btn-paper{background:var(--pa)}
+.h1,.h2,.h3{letter-spacing:-.025em}
+.sb-head{border-bottom:3px double var(--ink);padding-bottom:18px}
+.capstyle,.scene,.music-bar,.vrow,.signin .box{border-radius:3px}
+.actionbar{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}
+.login-art{background:var(--fjord)}
+.app>.login{min-height:calc(100dvh - 82px)}
+.app .login-art{justify-content:center}
+.faq-i summary,.legal h2{font-family:var(--font-display)}
+/* One restrained page handoff for every route; keep the masthead in place. */
+@keyframes pageFadeOut{to{opacity:0;transform:translateY(-5px)}}
+@keyframes pageReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes mastheadOut{to{opacity:0}}
+@keyframes mastheadIn{from{opacity:0}to{opacity:1}}
+html.page-transition .lp-bar,html.page-transition .appbar{view-transition-name:site-masthead}
+html.page-transition::view-transition-old(root){animation:180ms ease-in both pageFadeOut}
+html.page-transition::view-transition-new(root){animation:280ms cubic-bezier(.2,.7,.2,1) both pageReveal}
+html.page-transition::view-transition-old(site-masthead){animation:180ms ease-in both mastheadOut}
+html.page-transition::view-transition-new(site-masthead){animation:220ms ease-out both mastheadIn}
+/* Fallback for browsers without View Transitions; never move the navbar. */
+#root.page-enter > .app > :not(.appbar):not(.login),
+#root.page-enter > .lp > :not(.lp-bar),
+#root.page-enter .login-art,#root.page-enter .login-main{animation:280ms cubic-bezier(.2,.7,.2,1) both pageReveal}
+#root.page-enter .login-main{animation-delay:45ms}
+/* Deliberately brief transitions; no parallax, persistent motion or scroll-linked heading. */
+.rv-on [data-rv]{transition-duration:.48s;transform:translateY(12px)}
+.lp .hero .up,.lp .hero .demo .news,.lp .hero .demo .devcol,.lp .display .ln>span{animation-duration:.65s}
+@media(max-width:980px){
+ .lp .hero-grid{gap:30px;grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}
+ .lp .display{font-size:clamp(3.7rem,7.8vw,6.5rem)}
+ .lp .demo{grid-template-columns:1fr .7fr}
+ .lp .feat{grid-template-columns:1fr 1fr;gap:28px}
+}
+@media(max-width:720px){
+ .lp{--nav-h:65px}.lp-nav .wm{font-size:1.45rem}.appbar-in{min-height:64px}.appbar .wm{font-size:1.45rem}
+ .app>.login{min-height:calc(100dvh - 65px)}
+ .lp-nav::before,.lp-nav::after,.appbar-in::before,.appbar-in::after{display:none}
+ .lp .hero-main{padding-top:calc(var(--nav-h) + 26px);padding-bottom:79px}
+ .lp .hero-grid{grid-template-columns:1fr;gap:32px;align-content:center}
+ .lp .display{font-size:clamp(3.45rem,12.5vw,6rem);max-width:660px}
+ .lp .edition-line{margin-bottom:19px}
+ .lp .hero-deck{font-size:1.13rem;margin-top:18px;max-width:42ch}
+ .lp .hero-byline{margin-top:19px}.lp .hero-actions{margin-top:20px}
+ .lp .demo{max-width:400px;justify-self:center;grid-template-columns:1fr 160px;padding-bottom:0;margin-top:10px}
+ .lp .news{display:block;max-height:225px;padding:11px;transform:rotate(-1.5deg)}
+ .lp .news-h{font-size:1.3rem}.lp .news .by{font-size:9px}.lp .news p.t{font-size:11px;line-height:1.2}
+ .lp .demo .device{width:138px}.lp .demo .devcol{margin-left:-15px}
+ .lp .facts{display:none}.lp .cue{bottom:8px}
+ .lp .flow{grid-template-columns:1fr 1fr}.lp .flow>div,.lp .flow>div+div{padding:18px 10px 16px;border-left:0;border-top:1px solid var(--line)}
+ .lp .flow>div:nth-child(-n+2){border-top:0}.lp .flow>div:nth-child(even){border-left:1px solid var(--line);padding-left:16px}
+ .lp .flow p{min-height:0}.lp .mini{height:86px}
+ .lp .feat{grid-template-columns:1fr}.lp .feat li{padding:20px 0}
+ .lp .sec .h2{font-size:clamp(2.5rem,9vw,4rem)}
+}
+@media(max-width:520px){
+ .appbar .papersw span{display:none}
+ .appbar .papersw{padding:7px 9px}
+}
+@media(max-width:380px){
+ .lp-nav .wm,.appbar .wm{font-size:1.18rem}
+}
+@media(max-width:365px){
+ .appbar-right{gap:6px}
+ .appbar .papersw{gap:6px;padding:7px 6px}
+}
+@media(max-width:350px){
+ .lp-nav .wm,.appbar .wm{font-size:.96rem}
+}
+@media(max-width:440px){
+ .lp .hero-main{padding-top:calc(var(--nav-h) + 19px)}
+ .lp .display{font-size:clamp(3.25rem,13vw,4.3rem)}
+ .lp .hero-deck{font-size:1.04rem}
+ .lp .hero-actions .btn{min-height:42px;padding:0 11px;font-size:13px}
+ .lp .demo{grid-template-columns:1fr 112px;max-width:300px}
+ .lp .demo .device{width:105px}.lp .news{max-height:160px}.lp .news .kicker{font-size:8px;margin-bottom:5px;padding-bottom:5px}.lp .news-h{font-size:1.06rem}.lp .news .by{margin-bottom:5px;padding-bottom:5px}
+ .lp .flow{grid-template-columns:1fr}.lp .flow>div,.lp .flow>div+div,.lp .flow>div:nth-child(even){padding:20px 0;border:0;border-top:1px solid var(--line)}
+ .lp .flow>div:first-child{border-top:0}
+ .lp .mini{height:100px}
+}
+@media(max-height:720px) and (min-width:981px){
+ .lp .hero-main{padding-top:calc(var(--nav-h) + 15px);padding-bottom:54px}
+ .lp .hero-grid{gap:28px}
+ .lp .display{font-size:clamp(4rem,6vw,5.2rem)}
+ .lp .edition-line{margin-bottom:17px}
+ .lp .hero-deck{font-size:1.08rem;margin-top:17px;max-width:43ch;line-height:1.32}
+ .lp .hero-byline{margin-top:17px}
+ .lp .hero-actions{margin-top:18px}
+ .lp .hero .facts{display:none}
+ .lp .news{max-height:310px}
+ .lp .demo .device{max-width:190px}
+ .lp .cue{bottom:5px}
+}
+/* Keep native scrolling for keyboard/touch; Lenis only eases desktop wheel input. */
+html.lenis{scroll-behavior:auto}
+@media (prefers-reduced-motion:reduce){
+ .rv-on [data-rv]{opacity:1;transform:none;transition:none}
+ html.page-transition::view-transition-old(root),html.page-transition::view-transition-new(root),
+ html.page-transition::view-transition-old(site-masthead),html.page-transition::view-transition-new(site-masthead),
+ #root.page-enter > .app > :not(.appbar):not(.login),#root.page-enter > .lp > :not(.lp-bar),
+ #root.page-enter .login-art,#root.page-enter .login-main{animation:none}
+}

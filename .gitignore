@@ -1,0 +1,4 @@
+# Local development artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
