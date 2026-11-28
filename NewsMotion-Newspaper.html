@@ -273,6 +273,7 @@ body[data-route="home"]::before{content:"";position:fixed;inset:0 0 auto;height:
 .papersw{display:inline-flex;align-items:center;gap:9px;border:1px solid #2C4562;background:transparent;color:var(--fjord-ink);border-radius:8px;padding:7px 12px;font-weight:500;font-size:14px}
 .papersw:hover{background:#142A42}
 .papersw .dot{width:10px;height:10px;border-radius:50%;background:var(--pa)}
+.papersw[data-paper="newsmotion"] .dot{box-shadow:0 0 0 2px var(--fjord-ink)}
 .papersw small{color:#8FA6C0;font-size:12px}
 .avatar{width:38px;height:38px;border-radius:50%;border:1.5px solid #EAF1F8;background:transparent;color:#fff;font-weight:700;font-size:13px;letter-spacing:.03em}
 .avatar:hover{background:#142A42}
@@ -828,9 +829,9 @@ const TRACKS=['Breaking News Investigation','Quiet Fjord','Morning Edition'];
 
 /* ---------- newspapers (theming) ---------- */
 const PAPERS={
- newsmotion:{name:'NewsMotion',domain:'',accent:'#B50D1A',cls:'sans',example:'https://example.com/artikkel'},
+ newsmotion:{name:'NewsMotion',domain:'',accent:'#B50D1A',dotColor:'var(--fjord)',cls:'sans',example:'https://example.com/artikkel'},
  dagsavisen:{name:'Dagsavisen',domain:'dagsavisen.no',accent:'#C8161D',cls:'serif',example:'https://www.dagsavisen.no/nyheter/eksempelartikkel'},
- frifagbevegelse:{name:'Frifagbevegelse',domain:'frifagbevegelse.no',accent:'#0F5E9C',cls:'sans',example:'https://frifagbevegelse.no/nyheter/eksempelartikkel'}
+ frifagbevegelse:{name:'Frifagbevegelse',domain:'frifagbevegelse.no',accent:'#0F5E9C',dotColor:'#FF6900',cls:'sans',example:'https://frifagbevegelse.no/nyheter/eksempelartikkel'}
 };
 
 /* ---------- sample story ---------- */
@@ -922,10 +923,10 @@ const ornament=()=>`<div class="editorial-ornament" aria-hidden="true">
 </div>`;
 function headerHtml(){
  const pp=PAPERS[S.paper];
- const pm=S.menu==='paper'?`<div class="menu" role="menu"><div class="cap2">Newsroom</div>${Object.entries(PAPERS).map(([k,v])=>`<button class="it" role="menuitemradio" aria-checked="${k===S.paper}" data-act="setpaper" data-k="${k}"><i class="dot" style="background:${v.accent}"></i>${v.name}${k===S.paper?`<span class="ck">${ico('check',16)}</span>`:''}</button>`).join('')}<hr><p class="small" style="padding:4px 12px 8px">Administrators can switch newsroom. Members see only their own.</p></div>`:'';
+ const pm=S.menu==='paper'?`<div class="menu" role="menu"><div class="cap2">Newsroom</div>${Object.entries(PAPERS).map(([k,v])=>`<button class="it" role="menuitemradio" aria-checked="${k===S.paper}" data-act="setpaper" data-k="${k}"><i class="dot" style="background:${v.dotColor||v.accent}"></i>${v.name}${k===S.paper?`<span class="ck">${ico('check',16)}</span>`:''}</button>`).join('')}<hr><p class="small" style="padding:4px 12px 8px">Administrators can switch newsroom. Members see only their own.</p></div>`:'';
  const um=S.menu==='user'?`<div class="menu" role="menu"><div class="who"><b>${esc(S.user.name)}</b><span class="pill" style="margin-top:6px">${S.user.role}</span></div><hr><a class="it" role="menuitem" href="#app" data-act="projects">Projects</a><button class="it" role="menuitem" data-act="logout">Log out</button></div>`:'';
  return `<div class="wrap appbar-in"><a class="brand" href="#app" aria-label="NewsMotion, new video">${wordmark()}</a>${ornament()}<div class="appbar-right">
- <div class="dd"><button class="papersw" data-act="menu" data-m="paper" aria-haspopup="menu" aria-expanded="${S.menu==='paper'}" data-paper="${S.paper}" aria-label="Switch newsroom"><i class="dot"></i><span>${pp.name}</span>${ico('chev',14)}</button>${pm}</div>
+ <div class="dd"><button class="papersw" data-act="menu" data-m="paper" aria-haspopup="menu" aria-expanded="${S.menu==='paper'}" data-paper="${S.paper}" aria-label="Switch newsroom"><i class="dot" style="background:${pp.dotColor||pp.accent}"></i><span>${pp.name}</span>${ico('chev',14)}</button>${pm}</div>
  <div class="dd"><button class="avatar" data-act="menu" data-m="user" aria-haspopup="menu" aria-expanded="${S.menu==='user'}" aria-label="Account menu">${S.user.ini}</button>${um}</div></div></div>`}
 function refreshHeader(){const h=$('.appbar');if(h)h.innerHTML=headerHtml()}
 const STEPS=[['app','Article URL','link'],['storyboard','Storyboard','doc'],['voiceover','Voice recording','mic'],['result','Final video','film']];
