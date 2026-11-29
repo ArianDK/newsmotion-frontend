@@ -21,9 +21,10 @@ export const nb = Object.freeze({
   'New video':'Ny video', 'Privacy':'Personvern', 'Terms':'Vilkår',
 
   // Landing page
-  'NewsMotion / For the newsroom':'NewsMotion / For redaksjonen',
+  'For the newsroom':'For redaksjonen',
   'Stories in motion':'Historier i bevegelse',
   'Every story,':'Hver historie,', 'in motion.':'i bevegelse.',
+  'Your next story':'Din neste historie', 'starts here.':'starter her.',
   'Every story, in motion.':'Hver historie, i bevegelse.',
   'Paste a link to your article. NewsMotion builds a storyboard from its text and images, adds your voice or a synthetic one, and renders a vertical video for social. The editor approves every step.':'Lim inn lenken til artikkelen din. NewsMotion lager et storyboard av tekst og bilder, legger på din stemme eller en syntetisk stemme og lager en stående video til sosiale medier. Du godkjenner hvert steg.',
   'Article in':'Artikkel inn', 'Video out':'Video ut',
@@ -69,6 +70,10 @@ export const nb = Object.freeze({
 
   // Sign-in and workspace
   'Video tools for Norwegian newsrooms.':'Videoverktøy for norske redaksjoner.',
+  'Video tools for Norwegian newsrooms. Create, edit and publish news videos with text, images and voice.':'Videoverktøy for norske redaksjoner. Lag, rediger og publiser nyhetsvideoer med tekst, bilder og tale.',
+  'Password':'Passord',
+  'Optional demo field; nothing is sent or saved.':'Valgfritt demofelt; ingenting sendes eller lagres.',
+  'Show password':'Vis passord', 'Hide password':'Skjul passord',
   'Preview sign-in':'Logg inn i demoen',
   'This is a demo; no account is required.':'Dette er en demo. Du trenger ingen konto.',
   'Demo email (not sent)':'E-postadresse for demoen (sendes ikke)',

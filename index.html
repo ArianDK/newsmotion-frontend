@@ -3,13 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>NewsMotion — Redaksjonell utgave</title>
+  <title>NewsMotion</title>
+  <!-- The receiving app builds the card around this image and metadata. -->
+  <meta name="description" content="Create, edit and publish vertical news videos from articles, images and voice.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NewsMotion">
+  <meta property="og:title" content="NewsMotion — Video tools for Norwegian newsrooms">
+  <meta property="og:description" content="Create, edit and publish vertical news videos from articles, images and voice.">
+  <meta property="og:url" content="https://ariandk.github.io/newsmotion-frontend/">
+  <meta property="og:image" content="https://ariandk.github.io/newsmotion-frontend/assets/images/link-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1464">
+  <meta property="og:image:height" content="590">
+  <meta property="og:image:alt" content="NewsMotion — Every story, in motion.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="NewsMotion — Video tools for Norwegian newsrooms">
+  <meta name="twitter:description" content="Create, edit and publish vertical news videos from articles, images and voice.">
+  <meta name="twitter:image" content="https://ariandk.github.io/newsmotion-frontend/assets/images/link-preview.jpg">
+  <meta name="twitter:image:alt" content="NewsMotion — Every story, in motion.">
   <link rel="icon" type="image/x-icon" href="./favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap">
   <link rel="stylesheet" href="./assets/css/base.css">
   <link rel="stylesheet" href="./assets/css/editorial.css">
+  <script>
+    // Set false to disable the first-visit intro. Storage is per browser/origin.
+    window.NM_WELCOME_ENABLED = true;
+    try {
+      if (window.NM_WELCOME_ENABLED && (!location.hash || location.hash === '#home') &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+          localStorage.getItem('newsmotion.welcome.v1') !== '1')
+        document.documentElement.classList.add('welcome-pending');
+    } catch { /* Do not block the page when storage is unavailable. */ }
+    // Never leave the initial cover up if the app module fails to start.
+    setTimeout(() => document.documentElement.classList.remove('welcome-pending'), 6500);
+  </script>
 </head>
 <body>
   <div id="root"></div>

@@ -29,29 +29,43 @@ class AssetParser(HTMLParser):
 
 
 class StructureTests(unittest.TestCase):
+    def test_social_preview_matches_supplied_card(self):
+        entry = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('property="og:title" content="NewsMotion — Video tools for Norwegian newsrooms"', entry)
+        self.assertIn('property="og:description" content="Create, edit and publish vertical news videos from articles, images and voice."', entry)
+        self.assertIn('property="og:url" content="https://ariandk.github.io/newsmotion-frontend/"', entry)
+        self.assertIn('property="og:image" content="https://ariandk.github.io/newsmotion-frontend/assets/images/link-preview.jpg"', entry)
+        self.assertIn('property="og:image:width" content="1464"', entry)
+        self.assertIn('property="og:image:height" content="590"', entry)
+        self.assertIn('name="twitter:card" content="summary_large_image"', entry)
+        self.assertIn('name="description" content="Create, edit and publish vertical news videos from articles, images and voice."', entry)
+        self.assertIn('/assets/images/link-preview.jpg', PUBLIC_ASSETS)
+        self.assertTrue((ROOT / 'assets/images/link-preview.jpg').is_file())
+
     def test_single_small_entry_point(self):
         entry = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertFalse((ROOT / "NewsMotion-Newspaper.html").exists())
         self.assertNotIn("/NewsMotion-Newspaper.html", PUBLIC_ASSETS)
         self.assertIn('<html lang="nb"', entry)
         self.assertLess(entry.index("<head>"), entry.index("<body>"))
-        self.assertLess(len(entry.splitlines()), 40)
+        self.assertLess(len(entry.splitlines()), 60)
         parser = AssetParser()
         parser.feed(entry)
         self.assertEqual(parser.inline_styles, 0)
-        self.assertEqual(len(parser.scripts), 2)
-        self.assertEqual(parser.scripts[0]["src"], "./assets/vendor/lenis.min.js")
-        self.assertEqual(parser.scripts[1]["type"], "module")
-        self.assertEqual(parser.scripts[1]["src"], "./assets/js/app.js")
+        self.assertEqual(len(parser.scripts), 3)
+        self.assertNotIn("src", parser.scripts[0])  # Early, bounded first-paint gate.
+        self.assertEqual(parser.scripts[1]["src"], "./assets/vendor/lenis.min.js")
+        self.assertEqual(parser.scripts[2]["type"], "module")
+        self.assertEqual(parser.scripts[2]["src"], "./assets/js/app.js")
         self.assertIn("./assets/css/base.css", parser.links)
         self.assertIn("./assets/css/editorial.css", parser.links)
-        for asset in parser.links + [script["src"] for script in parser.scripts]:
+        for asset in parser.links + [script["src"] for script in parser.scripts if "src" in script]:
             self.assertIn("/" + asset.removeprefix("./"), PUBLIC_ASSETS)
 
     def test_import_graph_and_assets_exist(self):
         app = (ROOT / "assets/js/app.js").read_text(encoding="utf-8")
         imports = re.findall(r"^import\s+.*?\s+from\s+['\"](\./[^'\"]+)['\"]", app, re.M)
-        self.assertEqual(set(imports), {"./data.js", "./content.js", "./scroll.js", "./i18n.js"})
+        self.assertEqual(set(imports), {"./data.js", "./content.js", "./scroll.js", "./i18n.js", "./intro.js"})
         for path, (relative, _) in PUBLIC_ASSETS.items():
             with self.subTest(path=path):
                 self.assertTrue((ROOT / relative).is_file())

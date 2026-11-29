@@ -4,6 +4,9 @@ import {readFileSync} from 'node:fs';
 import {LEGAL, LEGAL_NB, FAQ, FAQ_NB} from '../assets/js/content.js';
 import {LOCALIZED_LABELS, localizedData, sampleStory} from '../assets/js/data.js';
 import {nb, translateText} from '../assets/js/i18n.js';
+import * as welcome from '../assets/js/intro.js';
+import * as scroll from '../assets/js/scroll.js';
+const {WELCOME_KEY, shouldShowWelcome} = welcome;
 
 test('Bokmål translations cover key interface actions without changing English', () => {
   assert.ok(Object.keys(nb).length >= 220);
@@ -29,6 +32,17 @@ test('editorial copy changes affect Bokmål only', () => {
     assert.equal(translateText(english, 'nb'), bokmal);
     assert.equal(translateText(english, 'en'), english);
   }
+});
+
+test('tab title and landing audience label stay concise in both languages', () => {
+  const entry = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../assets/js/app.js', import.meta.url), 'utf8');
+  assert.match(entry, /<title>NewsMotion<\/title>/);
+  assert.match(app, /document\.title='NewsMotion'/);
+  assert.match(app, /<div class="edition-line up"><span>For the newsroom<\/span>/);
+  assert.doesNotMatch(app, /NewsMotion \/ For the newsroom/);
+  assert.equal(translateText('For the newsroom', 'nb'), 'For redaksjonen');
+  assert.equal(translateText('For the newsroom', 'en'), 'For the newsroom');
 });
 
 test('front-page feature heading has no redundant eyebrow in either language', () => {
@@ -81,6 +95,160 @@ test('front-page process preview uses generic article URL and bilingual continue
   assert.match(flow, /class="b">Continue \$\{ico\('arrow',12\)\}/);
   assert.equal(translateText('Continue ', 'nb'), 'Fortsett ');
   assert.equal(translateText('Continue ', 'en'), 'Continue ');
+});
+
+test('login matches the supplied cream two-column composition without removing the navbar', () => {
+  const app = readFileSync(new URL('../assets/js/app.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../assets/css/editorial.css', import.meta.url), 'utf8');
+  const login = app.slice(app.indexOf('VIEWS.login='), app.indexOf('/* ---------- FRONT PAGE'));
+  assert.match(login, /\$\{publicHeader\(false\)\}/);
+  assert.match(login, /login-art/);
+  assert.match(login, /Video tools for Norwegian newsrooms\. Create, edit and publish news videos with text, images and voice\./);
+  assert.match(login, /id="demo-password"[^>]*type="password"/);
+  assert.match(login, /data-act="password-visibility"/);
+  assert.match(css, /\.login-page\{background:/);
+  assert.match(css, /\.login-page \.login\{[^}]*max-width:960px;[^}]*grid-template-columns:/);
+  assert.match(css, /\.login-page \.login-art\{[^}]*background:transparent/);
+});
+
+test('login headline matches the supplied two-line Norwegian treatment in both locales', () => {
+  const app = readFileSync(new URL('../assets/js/app.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../assets/css/editorial.css', import.meta.url), 'utf8');
+  const login = app.slice(app.indexOf('VIEWS.login='), app.indexOf('/* ---------- FRONT PAGE'));
+  assert.match(login, /<h1 class="display"><span>Your next story<\/span><em>starts here\.<\/em><\/h1>/);
+  assert.equal(translateText('Your next story', 'nb'), 'Din neste historie');
+  assert.equal(translateText('starts here.', 'nb'), 'starter her.');
+  assert.match(css, /\.login-page \.login-art \.display span,\.login-page \.login-art \.display em\{display:block/);
+});
+
+test('login reference copy and optional demo password are bilingual', () => {
+  assert.equal(translateText('Video tools for Norwegian newsrooms. Create, edit and publish news videos with text, images and voice.', 'nb'),
+    'Videoverktøy for norske redaksjoner. Lag, rediger og publiser nyhetsvideoer med tekst, bilder og tale.');
+  assert.equal(translateText('Password', 'nb'), 'Passord');
+  assert.equal(translateText('Optional demo field; nothing is sent or saved.', 'nb'), 'Valgfritt demofelt; ingenting sendes eller lagres.');
+  assert.equal(translateText('Show password', 'nb'), 'Vis passord');
+  assert.equal(translateText('Hide password', 'nb'), 'Skjul passord');
+});
+
+test('demo password visibility toggles without entering the sign-in validation flow', () => {
+  const app = readFileSync(new URL('../assets/js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /'password-visibility'\(t\)\{const field=\$\('#demo-password'\)/);
+  assert.match(app, /t\.setAttribute\('aria-pressed',String\(show\)\)/);
+  assert.match(app, /t\.setAttribute\('aria-label',text\(show\?'Hide password':'Show password'\)\)/);
+  assert.doesNotMatch(app.slice(app.indexOf("if(e.target.id==='loginform')")), /\$\('#demo-password'\)\.value/);
+});
+
+test('all desktop navbar rules sit on the logo centerline', () => {
+  const css = readFileSync(new URL('../assets/css/editorial.css', import.meta.url), 'utf8');
+  const ornaments = css.match(/\.lp-nav::before,\.lp-nav::after,\.appbar-in::before,\.appbar-in::after\{([^}]*)\}/)?.[1] || '';
+  assert.match(ornaments, /top:50%;transform:translateY\(-50%\)/);
+  assert.doesNotMatch(ornaments, /bottom:11px/);
+  assert.match(css, /\.lp-nav::before,\.appbar-in::before\{left:auto;right:calc\(50% \+ 140px\)\}/);
+  assert.match(css, /\.lp-nav::after,\.appbar-in::after\{right:auto;left:calc\(50% \+ 140px\)\}/);
+  assert.doesNotMatch(css, /\.appbar-in::before\{left:0\}|\.appbar-in::after\{right:0\}/);
+});
+
+test('home, login, and workspace mastheads share one safe line length', () => {
+  const css = readFileSync(new URL('../assets/css/editorial.css', import.meta.url), 'utf8');
+  const shared = css.match(/\.lp-nav::before,\.lp-nav::after,\.appbar-in::before,\.appbar-in::after\{([^}]*)\}/)?.[1] || '';
+  assert.match(shared, /width:max\(0px,min\(440px,calc\(50vw - 140px - max\(var\(--header-actions-width,220px\),220px\) - clamp\(24px,5vw,88px\) - 24px\)\)\)/);
+  assert.doesNotMatch(css, /\.login-page \.appbar-in::before|\.appbar-in:has\(\.appbar-right\)::before/);
+});
+
+test('masthead controls leave a measured gap beside paired rules', () => {
+  const css = readFileSync(new URL('../assets/css/editorial.css', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../assets/js/app.js', import.meta.url), 'utf8');
+  assert.match(css, /\.appbar-in\{[^}]*max-width:none;[^}]*justify-content:flex-end/);
+  assert.match(css, /max\(var\(--header-actions-width,220px\),220px\)/);
+  assert.match(app, /setProperty\('--header-actions-width',/);
+  assert.match(app, /new ResizeObserver\(update\)/);
+  assert.match(app, /refreshHeader\(\).*measureHeaderActions/);
+});
+
+test('desktop masthead rules have a shorter cap and header controls sit inward from the edge', () => {
+  const css = readFileSync(new URL('../assets/css/editorial.css', import.meta.url), 'utf8');
+  const common = css.match(/\.lp-nav::before,\.lp-nav::after,\.appbar-in::before,\.appbar-in::after\{([^}]*)\}/)?.[1] || '';
+  assert.match(common, /min\(440px,calc\(50vw - 140px/);
+  assert.match(css, /@media\(max-width:1100px\)\{\.lp-nav::before,\.lp-nav::after,\.appbar-in::before,\.appbar-in::after\{display:none\}\}/);
+  assert.match(css, /\.appbar-in\{[^}]*padding-inline:clamp\(24px,5vw,88px\)/);
+  assert.match(css, /@media\(max-width:720px\)[\s\S]*?\.appbar-in\{padding-inline:16px\}/);
+});
+
+test('landing navbar hides on the first downward scroll and returns on upward scroll', () => {
+  let state = {y:0, travel:0, hidden:false};
+  const step = y => {state = scroll.nextNavState(state, {y});};
+  step(3);
+  assert.equal(state.hidden, false); // Ignore subpixel or tiny top-edge movement.
+  step(12);
+  assert.equal(state.hidden, true); // Still well inside the opening hero.
+  step(15);
+  assert.equal(state.hidden, true);
+  step(3);
+  assert.equal(state.hidden, false);
+  step(0);
+  assert.equal(state.hidden, false);
+  const app = readFileSync(new URL('../assets/js/app.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../assets/css/editorial.css', import.meta.url), 'utf8');
+  assert.match(app, /nextNavState\(/);
+  assert.match(css, /\.lp-bar\.nav-hidden\{transform:translate3d\(0,calc\(-100% - env\(safe-area-inset-top,0px\)\),0\)\}/);
+  assert.match(css, /prefers-reduced-motion:reduce[\s\S]*?\.lp-bar\.nav-hidden\{transform:none/);
+});
+
+test('welcome intro is claimable once per browser, only for the home page', () => {
+  const values = new Map();
+  const storage = {getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value)};
+  assert.equal(shouldShowWelcome({route:'login', storage}), false);
+  assert.equal(shouldShowWelcome({route:'home', reducedMotion:true, storage}), false);
+  assert.equal(values.size, 0);
+  assert.equal(shouldShowWelcome({route:'home', storage}), true);
+  assert.equal(values.get(WELCOME_KEY), '1');
+  assert.equal(shouldShowWelcome({route:'home', storage}), false);
+  assert.equal(shouldShowWelcome({route:'home', storage:{getItem(){throw Error('blocked')}}}), false);
+  assert.equal(shouldShowWelcome({route:'home', storage:{getItem(){return null},setItem(){throw Error('blocked')}}}), false);
+});
+
+test('welcome wordmark reaches the real header logo as the curtain lifts', () => {
+  const source = {left:350, top:220, width:560, height:96};
+  const header = {left:546, top:25, width:171, height:30};
+  const path = welcome.headerFlightGeometry(source, header);
+  assert.equal(path.scale, header.height / source.height);
+  assert.equal(source.left + path.dx, header.left);
+  assert.equal(source.top + path.dy, header.top);
+  assert.equal(source.height * path.scale, header.height);
+  const intro = readFileSync(new URL('../assets/js/intro.js', import.meta.url), 'utf8');
+  assert.match(intro, /root\.querySelector\('\.lp-nav \.brand \.wm'\)/);
+  assert.doesNotMatch(intro, /root\.querySelector\('\.foot'\)/);
+  const css = readFileSync(new URL('../assets/css/editorial.css', import.meta.url), 'utf8');
+  assert.match(css, /\.welcome-intro\.is-opening\{transform:translate3d\(0,-100%,0\)\}/);
+  assert.match(css, /\.welcome-flight\{[^}]*display:flex;align-items:center/);
+  assert.match(css, /\.welcome-flight\.is-flying \.wm\{font-weight:600;letter-spacing:-\.02em\}/);
+  assert.match(css, /\.welcome-flight\.is-flying\{transform:translate3d\(var\(--flight-x\),var\(--flight-y\),0\) scale\(var\(--flight-scale\)\)/);
+});
+
+test('welcome reveal is shorter and keeps the landing layout stationary at handoff', () => {
+  const intro = readFileSync(new URL('../assets/js/intro.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../assets/css/editorial.css', import.meta.url), 'utf8');
+  assert.match(intro, /holdTimer = setTimeout\(open, 1700\)/);
+  assert.match(css, /html\.welcome-pending,html\.welcome-active\{scrollbar-gutter:stable\}/);
+  assert.match(css, /\.welcome-intro\{[^}]*transition:transform \.86s/);
+  assert.match(css, /\.welcome-flight\{[^}]*transition:transform \.86s/);
+});
+
+test('welcome intro pre-paint gate and dismiss control are present', () => {
+  const entry = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../assets/js/app.js', import.meta.url), 'utf8');
+  assert.match(entry, /welcome-pending/);
+  assert.match(entry, /newsmotion\.welcome\.v1/);
+  assert.match(app, /startWelcomeIntro/);
+});
+
+test('navigation into or out of login never animates, while unrelated routes still can', () => {
+  const app = readFileSync(new URL('../assets/js/app.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../assets/css/editorial.css', import.meta.url), 'utf8');
+  assert.match(app, /const animate=lastRoute!==null&&r!==lastRoute&&r!=='login'&&lastRoute!=='login'&&/);
+  assert.doesNotMatch(app, /page-slide|const slide=/);
+  assert.doesNotMatch(css, /slideIn|page-slide-enter|\.login-art,#root\.page-enter \.login-main/);
+  assert.match(css, /html\.page-transition::view-transition-new\(root\)/);
 });
 
 test('front-page sample story and animated captions follow the selected language', () => {

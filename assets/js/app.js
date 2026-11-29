@@ -1,7 +1,8 @@
 import {clone,ico,wordmark,flag,artSvg,IMAGES,localizedData,VOICES,PAPERS,sampleStory,closing,words,secs,fmt,total,chunks,hexRgba,makeProject} from './data.js';
 import {LEGAL as LEGAL_EN, LEGAL_NB, MAIL, FAQ as FAQ_EN, FAQ_NB} from './content.js';
-import {initializeSmoothScroll} from './scroll.js';
+import {initializeSmoothScroll, nextNavState} from './scroll.js';
 import {translateDOM, translateText} from './i18n.js';
+import {startWelcomeIntro} from './intro.js';
 (function(){
 'use strict';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
@@ -37,7 +38,7 @@ function render(keep){
  if(activeTransition){activeTransition.skipTransition();activeTransition=null}
  document.documentElement.classList.remove('page-transition');
  clearTimeout(enterTimer);
- const animate=lastRoute!==null&&r!==lastRoute&&!keep&&document.visibilityState==='visible'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const animate=lastRoute!==null&&r!==lastRoute&&r!=='login'&&lastRoute!=='login'&&!keep&&document.visibilityState==='visible'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  const update=()=>{
    if(route()!==r)return; // A newer navigation won while a snapshot was pending.
    T.clear();CLEAN.splice(0).forEach(f=>f());
@@ -46,9 +47,10 @@ function render(keep){
    const v=VIEWS[r]();root.innerHTML=v;
    document.body.dataset.route=r;
    document.documentElement.lang=language;
-   document.title=language==='nb'?'NewsMotion — Redaksjonell utgave':'NewsMotion — The Editorial Edition';
+   document.title='NewsMotion';
    translateDOM(root,language);
    if(MOUNT[r])MOUNT[r]();
+   measureHeaderActions();
    const steps=$('.stepper'),current=$('.step[aria-current="step"]');
    if(steps&&current)steps.scrollLeft+=current.getBoundingClientRect().left-steps.getBoundingClientRect().left-(steps.clientWidth-current.clientWidth)/2;
    window.__nmLenis?.resize();
@@ -99,7 +101,16 @@ function headerHtml(){
  return `<div class="wrap appbar-in"><a class="brand" href="#app" data-act="brand-top" aria-label="NewsMotion, new video">${wordmark()}</a><div class="appbar-right">
  <div class="dd"><button class="papersw" data-act="menu" data-m="paper" aria-haspopup="menu" aria-expanded="${S.menu==='paper'}" data-paper="${S.paper}" aria-label="Switch newsroom"><i class="dot" style="background:${pp.dotColor||pp.accent}"></i><span>${pp.name}</span>${ico('chev',14)}</button>${pm}</div>
  <div class="dd"><button class="avatar" data-act="menu" data-m="user" aria-haspopup="menu" aria-expanded="${S.menu==='user'}" aria-label="Account menu">${S.user.ini}</button>${um}</div></div></div>`}
-function refreshHeader(){const h=$('.appbar');if(h)h.innerHTML=headerHtml()}
+let headerActionsObserver=null;
+function measureHeaderActions(){
+ headerActionsObserver?.disconnect();headerActionsObserver=null;
+ const header=$('.appbar-in'),actions=header?.querySelector('.appbar-right');
+ if(!actions)return;
+ const update=()=>header.style.setProperty('--header-actions-width',`${actions.getBoundingClientRect().width}px`);
+ update();
+ if('ResizeObserver' in window){headerActionsObserver=new ResizeObserver(update);headerActionsObserver.observe(actions)}
+}
+function refreshHeader(){const h=$('.appbar');if(h){h.innerHTML=headerHtml();measureHeaderActions()}}
 const STEPS=[['app','Article URL','link'],['storyboard','Storyboard','doc'],['voiceover','Voice recording','mic'],['result','Final video','film']];
 function stepper(cur){
  const i=STEPS.findIndex(s=>s[0]===cur);
@@ -127,7 +138,7 @@ return `<div class="lp">
   <div class="wrap hero-main">
    <div class="hero-grid">
     <div class="hero-copy">
-     <div class="edition-line up"><span>NewsMotion / For the newsroom</span><span>Stories in motion</span></div>
+     <div class="edition-line up"><span>For the newsroom</span><span>Stories in motion</span></div>
      <h1 class="display"><span class="ln"><span>Every story,</span></span><span class="ln"><span style="--d:.14s"><em>in motion.</em></span></span></h1>
      <p class="hero-deck up" style="--d:.45s">Paste a link to your article. NewsMotion builds a storyboard from its text and images, adds your voice or a synthetic one, and renders a vertical video for social. The editor approves every step.</p>
      <div class="hero-byline up" style="--d:.55s"><span>Article in</span><i></i><span>Video out</span><i></i><span>Editor in control</span></div>
@@ -188,12 +199,15 @@ MOUNT.home=()=>{
  show();
  T.every(()=>{sub++;if(sub>=caps[i].length){sub=0;i=(i+1)%scenes.length}show()},2100);
 
- /* scroll state: one passive, rAF-throttled listener. It toggles the frosted nav and hides the scroll cue. */
+ /* Scroll state: tuck the masthead away on downward travel from the first
+    scroll, bring it back on upward travel. One passive rAF-throttled listener. */
  const lp=$('.lp'),bar=$('.lp-bar');
  const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
- let raf=0;
+ let raf=0,navState={y:window.scrollY,travel:0,hidden:false};
  const onScroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const y=window.scrollY;
-  bar.classList.toggle('stuck',y>8);lp.classList.toggle('scrolled',y>40)})};
+  bar.classList.toggle('stuck',y>8);lp.classList.toggle('scrolled',y>40);
+  navState=nextNavState(navState,{y});
+  bar.classList.toggle('nav-hidden',navState.hidden)})};
  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
  CLEAN.push(()=>{window.removeEventListener('scroll',onScroll);if(raf)cancelAnimationFrame(raf)});
 
@@ -207,8 +221,8 @@ MOUNT.home=()=>{
 };
 
 /* ---------- LOGIN ---------- */
-VIEWS.login=()=>`<div class="app login-page">${publicHeader(false)}<div class="login"><section class="login-art"><div><h1 class="display">Every story, <em>in motion.</em></h1><p class="sub" style="color:#B5C4D6;margin-top:20px">Video tools for Norwegian newsrooms.</p></div></section>
- <main class="login-main"><div class="signin"><div class="box"><form class="box-in" id="loginform" novalidate><h1>Preview sign-in</h1><p class="muted" style="margin:0 0 24px">This is a demo; no account is required.</p><label class="lbl" for="email">Demo email (not sent)</label><input id="email" class="inp" type="email" autocomplete="email" placeholder="name@example.com"><p class="hint" id="emailhint" aria-live="polite"></p><button class="btn btn-primary" type="submit" style="margin-top:6px">Continue to demo ${ico('arrow',16)}</button><button class="btn btn-ghost alt" type="button" data-act="demo-login">Continue as demo user</button></form><div class="secured">Frontend demo · no live authentication</div></div><p class="small" style="text-align:center;margin-top:16px"><a href="#home">Back to start</a> · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></p></div></main></div>${footer()}</div>`;
+VIEWS.login=()=>`<div class="app login-page">${publicHeader(false)}<div class="login"><section class="login-art"><div><h1 class="display"><span>Your next story</span><em>starts here.</em></h1><p class="sub">Video tools for Norwegian newsrooms. Create, edit and publish news videos with text, images and voice.</p></div></section>
+ <main class="login-main"><div class="signin"><div class="box"><form class="box-in" id="loginform" novalidate autocomplete="off"><h1>Preview sign-in</h1><p class="muted" style="margin:0 0 24px">This is a demo; no account is required.</p><label class="lbl" for="email">Demo email (not sent)</label><input id="email" class="inp" type="email" autocomplete="email" placeholder="name@example.com"><label class="lbl login-password-label" for="demo-password">Password</label><div class="login-password-wrap"><input id="demo-password" class="inp" type="password" autocomplete="off" placeholder="••••••••" aria-describedby="password-help"><button class="login-eye" type="button" data-act="password-visibility" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 12s3.5-5.5 9.5-5.5 9.5 5.5 9.5 5.5-3.5 5.5-9.5 5.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button></div><p class="login-assist" id="password-help">Optional demo field; nothing is sent or saved.</p><p class="hint" id="emailhint" aria-live="polite"></p><button class="btn btn-primary" type="submit">Continue to demo ${ico('arrow',16)}</button><button class="btn btn-ghost alt" type="button" data-act="demo-login">Continue as demo user</button></form><div class="secured">Frontend demo · no live authentication</div></div><p class="small" style="text-align:center;margin-top:16px"><a href="#home">Back to start</a> · <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a></p></div></main></div>${footer()}</div>`;
 
 /* ---------- FRONT PAGE ---------- */
 const validUrl=v=>{try{const u=new URL(v);if(!/^https?:$/.test(u.protocol))return false;const d=PAPERS[S.paper].domain;return d?(u.hostname===d||u.hostname.endsWith('.'+d)):true}catch(e){return false}};
@@ -480,6 +494,7 @@ const ACT={
   else e.scrollIntoView({behavior:'smooth',block:'start'});
  },
  'demo-login'(){go('app')},
+ 'password-visibility'(t){const field=$('#demo-password');if(!field)return;const show=field.type==='password';field.type=show?'text':'password';t.setAttribute('aria-pressed',String(show));t.setAttribute('aria-label',text(show?'Hide password':'Show password'))},
  async copymail(){const el=$('#mailaddr');try{await navigator.clipboard.writeText(MAIL);toast('Address copied')}catch(e){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Press Ctrl+C or ⌘C to copy the address')}},
  example(){const i=$('#url');i.value=PAPERS[S.paper].example;S.url=i.value;checkUrl();i.focus()},
  open(t,e){const p=byId(t.dataset.id);if(!p)return;e.preventDefault();S.cur=p;S.paper=p.paper;go(t.dataset.to)},
@@ -545,4 +560,5 @@ document.addEventListener('submit',e=>{
 });
 render();
 initializeSmoothScroll();
+startWelcomeIntro({route:route(),language,wordmark,root:$('#root')});
 })();
