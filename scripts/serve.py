@@ -1,4 +1,5 @@
 """Local-only, allowlisted preview server for the NewsMotion static prototype."""
+""" python scripts/serve.py --port 8765 """
 
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,7 +17,7 @@ PUBLIC_ASSETS = {
     "/assets/js/app.js": ("assets/js/app.js", "text/javascript; charset=utf-8"),
     "/assets/js/data.js": ("assets/js/data.js", "text/javascript; charset=utf-8"),
     "/assets/js/content.js": ("assets/js/content.js", "text/javascript; charset=utf-8"),
-    "/assets/js/i18n.js": ("assets/js/i18n.js", "text/javascript; charset=utf-8"),
+    "/assets/js/translations.js": ("assets/js/translations.js", "text/javascript; charset=utf-8"),
     "/assets/js/intro.js": ("assets/js/intro.js", "text/javascript; charset=utf-8"),
     "/assets/js/scroll.js": ("assets/js/scroll.js", "text/javascript; charset=utf-8"),
     "/assets/vendor/lenis.min.js": ("assets/vendor/lenis.min.js", "text/javascript; charset=utf-8"),

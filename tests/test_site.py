@@ -65,7 +65,7 @@ class StructureTests(unittest.TestCase):
     def test_import_graph_and_assets_exist(self):
         app = (ROOT / "assets/js/app.js").read_text(encoding="utf-8")
         imports = re.findall(r"^import\s+.*?\s+from\s+['\"](\./[^'\"]+)['\"]", app, re.M)
-        self.assertEqual(set(imports), {"./data.js", "./content.js", "./scroll.js", "./i18n.js", "./intro.js"})
+        self.assertEqual(set(imports), {"./data.js", "./content.js", "./scroll.js", "./translations.js", "./intro.js"})
         for path, (relative, _) in PUBLIC_ASSETS.items():
             with self.subTest(path=path):
                 self.assertTrue((ROOT / relative).is_file())

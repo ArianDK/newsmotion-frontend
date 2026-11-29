@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {LEGAL, LEGAL_NB, FAQ, FAQ_NB} from '../assets/js/content.js';
 import {LOCALIZED_LABELS, localizedData, sampleStory} from '../assets/js/data.js';
-import {nb, translateText} from '../assets/js/i18n.js';
+import {nb, translateText} from '../assets/js/translations.js';
 import * as welcome from '../assets/js/intro.js';
 import * as scroll from '../assets/js/scroll.js';
 const {WELCOME_KEY, shouldShowWelcome} = welcome;

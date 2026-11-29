@@ -1,7 +1,7 @@
 import {clone,ico,wordmark,flag,artSvg,IMAGES,localizedData,VOICES,PAPERS,sampleStory,closing,words,secs,fmt,total,chunks,hexRgba,makeProject} from './data.js';
 import {LEGAL as LEGAL_EN, LEGAL_NB, MAIL, FAQ as FAQ_EN, FAQ_NB} from './content.js';
 import {initializeSmoothScroll, nextNavState} from './scroll.js';
-import {translateDOM, translateText} from './i18n.js';
+import {translateDOM, translateText} from './translations.js';
 import {startWelcomeIntro} from './intro.js';
 (function(){
 'use strict';

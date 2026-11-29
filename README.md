@@ -13,13 +13,13 @@ assets/css/editorial.css           Editorial theme, responsive layout, transitio
 assets/js/app.js                   Routing, page views, demo interactions
 assets/js/data.js                  Newsroom settings, bilingual sample story, artwork, helpers
 assets/js/content.js               Draft legal pages and FAQ content
-assets/js/i18n.js                  Norwegian Bokmål interface translations
+assets/js/translations.js          Norwegian Bokmål interface translations
 assets/js/intro.js                 First-visit welcome, dismissal, and local storage
 assets/js/scroll.js                Desktop smooth-scroll setup and navbar direction logic
 assets/vendor/lenis.min.js         Bundled Lenis 1.3.29 (MIT)
 scripts/serve.py                   Local-only, allowlisted preview server
 tests/test_site.py                 Entry-point, asset, and server checks
-tests/i18n.test.mjs                Translation and locale-data checks
+tests/translations.test.mjs        Translation and locale-data checks
 .nojekyll                          GitHub Pages static-file setting
 ```
 
@@ -49,7 +49,7 @@ Run the regression checks with:
 
 ```sh
 python -m unittest discover -s tests -v
-node --test tests/i18n.test.mjs
+node --test tests/translations.test.mjs
 ```
 
 If Node.js is installed, check JavaScript syntax with `node --check assets/js/app.js` and the other files in `assets/js/`.
