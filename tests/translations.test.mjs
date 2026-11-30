@@ -34,6 +34,13 @@ test('editorial copy changes affect Bokmål only', () => {
   }
 });
 
+test('landing tagline uses the same accent as the login headline in both locales', () => {
+  const css = readFileSync(new URL('../assets/css/editorial.css', import.meta.url), 'utf8');
+  assert.match(css, /\.lp \.display em,\.login-page \.login-art \.display em\{color:#c94b58\}/);
+  assert.equal(translateText('in motion.', 'nb'), 'i bevegelse.');
+  assert.equal(translateText('starts here.', 'nb'), 'starter her.');
+});
+
 test('tab title and landing audience label stay concise in both languages', () => {
   const entry = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const app = readFileSync(new URL('../assets/js/app.js', import.meta.url), 'utf8');
