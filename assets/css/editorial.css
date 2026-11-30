@@ -208,19 +208,21 @@ html[lang="nb"] .lp .feat li:nth-child(4)::before{content:"04 / FULLFØR"}
 @media(max-width:850px){.login-page .login{grid-template-columns:minmax(0,1fr);max-width:520px;gap:36px;padding:44px 24px 70px}.login-page .login-art{transform:none}.login-page .login-art .display{font-size:clamp(2.2rem,6vw,3.3rem)}.login-page .login-art .sub{margin-top:18px}.login-page .signin{max-width:none}}
 @media(max-width:480px){.login-page .login{padding:36px 16px 52px;gap:30px}.login-page .login-art .display{font-size:clamp(2.05rem,9vw,2.7rem)}.login-page .signin .box-in{padding:25px 23px 27px}}
 .faq-i summary,.legal h2{font-family:var(--font-display)}
-/* One restrained page handoff for every route; keep the masthead in place. */
-@keyframes pageFadeOut{to{opacity:0;transform:translateY(-5px)}}
-@keyframes pageReveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@keyframes mastheadOut{to{opacity:0}}
-@keyframes mastheadIn{from{opacity:0}to{opacity:1}}
+/* Every distinct route uses the same content-only Focus Shift; the masthead stays pinned. */
+html.focus-shift{--page-transition-duration:550ms;--page-transition-easing:cubic-bezier(.22,1,.36,1);--page-transition-exit-scale:.97;--page-transition-enter-scale:1.025;--page-transition-blur:3px;--focus-backdrop-from:var(--snow);--focus-backdrop-to:var(--snow)}
+html.focus-shift.focus-from-home{--focus-backdrop-from:var(--paper)}
+html.focus-shift.focus-to-home{--focus-backdrop-to:var(--paper)}
+html.focus-shift.focus-from-login{--focus-backdrop-from:#f6f3ed}
+html.focus-shift.focus-to-login{--focus-backdrop-to:#f6f3ed}
+@keyframes focusShiftOut{from{opacity:1;transform:scale(1);filter:blur(0)}to{opacity:0;transform:scale(var(--page-transition-exit-scale));filter:blur(var(--page-transition-blur))}}
+@keyframes focusShiftIn{from{opacity:0;transform:scale(var(--page-transition-enter-scale));filter:blur(var(--page-transition-blur))}to{opacity:1;transform:scale(1);filter:blur(0)}}
+@keyframes focusBackdrop{from{background-color:var(--focus-backdrop-from)}to{background-color:var(--focus-backdrop-to)}}
 html.page-transition .lp-bar,html.page-transition .appbar{view-transition-name:site-masthead}
-html.page-transition::view-transition-old(root){animation:180ms ease-in both pageFadeOut}
-html.page-transition::view-transition-new(root){animation:280ms cubic-bezier(.2,.7,.2,1) both pageReveal}
-html.page-transition::view-transition-old(site-masthead){animation:180ms ease-in both mastheadOut}
-html.page-transition::view-transition-new(site-masthead){animation:220ms ease-out both mastheadIn}
-/* Fallback for browsers without View Transitions; never move the navbar. */
-#root.page-enter > .app > :not(.appbar):not(.login),
-#root.page-enter > .lp > :not(.lp-bar){animation:280ms cubic-bezier(.2,.7,.2,1) both pageReveal}
+html.focus-shift::view-transition{background:var(--focus-backdrop-to);animation:var(--page-transition-duration) linear both focusBackdrop}
+html.focus-shift::view-transition-old(root){animation:var(--page-transition-duration) var(--page-transition-easing) both focusShiftOut;transform-origin:center center;pointer-events:none}
+html.focus-shift::view-transition-new(root){animation:var(--page-transition-duration) var(--page-transition-easing) both focusShiftIn;transform-origin:center center;pointer-events:none}
+html.focus-shift::view-transition-group(site-masthead){animation:none;z-index:10}
+html.focus-shift::view-transition-old(site-masthead),html.focus-shift::view-transition-new(site-masthead){animation:none;transform:none;filter:none}
 /* Deliberately brief transitions; no parallax, persistent motion or scroll-linked heading. */
 .rv-on [data-rv]{transition-duration:.48s;transform:translateY(12px)}
 .lp .hero .up,.lp .hero .demo .news,.lp .hero .demo .devcol,.lp .display .ln>span{animation-duration:.65s}
@@ -298,6 +300,5 @@ html.lenis{scroll-behavior:auto}
 @media (prefers-reduced-motion:reduce){
  .rv-on [data-rv]{opacity:1;transform:none;transition:none}
  html.page-transition::view-transition-old(root),html.page-transition::view-transition-new(root),
- html.page-transition::view-transition-old(site-masthead),html.page-transition::view-transition-new(site-masthead),
- #root.page-enter > .app > :not(.appbar):not(.login),#root.page-enter > .lp > :not(.lp-bar){animation:none}
+ html.page-transition::view-transition-old(site-masthead),html.page-transition::view-transition-new(site-masthead){animation:none}
 }

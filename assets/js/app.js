@@ -1,4 +1,4 @@
-import {clone,ico,wordmark,flag,artSvg,IMAGES,localizedData,VOICES,PAPERS,sampleStory,closing,words,secs,fmt,total,chunks,hexRgba,makeProject} from './data.js';
+import {clone,ico,wordmark,flag,artSvg,IMAGES,localizedData,VOICES,PAPERS,sampleStory,closing,words,secs,fmt,total,chunks,hexRgba,makeProject,rng} from './data.js';
 import {LEGAL as LEGAL_EN, LEGAL_NB, MAIL, FAQ as FAQ_EN, FAQ_NB} from './content.js';
 import {initializeSmoothScroll, nextNavState} from './scroll.js';
 import {translateDOM, translateText} from './translations.js';
@@ -31,19 +31,17 @@ let toastT;function toast(m){let t=$('.toast');if(!t){t=document.createElement('
 const ROUTES=['home','login','app','storyboard','voiceover','result','privacy','terms','legal','faq','contact'];
 const route=()=>{const h=location.hash.slice(1);return ROUTES.includes(h)?h:'home'};
 const go=r=>{if(location.hash==='#'+r)render();else location.hash=r};
-let lastRoute=null,activeTransition=null,enterTimer=null;
+let lastRoute=null,activeTransition=null;
 function render(keep){
  const r=route();
  if(['storyboard','voiceover','result'].includes(r)&&!S.cur){location.replace('#app');return}
  if(activeTransition){activeTransition.skipTransition();activeTransition=null}
- document.documentElement.classList.remove('page-transition');
- clearTimeout(enterTimer);
- const animate=lastRoute!==null&&r!==lastRoute&&r!=='login'&&lastRoute!=='login'&&!keep&&document.visibilityState==='visible'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ document.documentElement.classList.remove('page-transition','focus-shift','focus-to-login','focus-from-login','focus-to-home','focus-from-home');
+ const animate=lastRoute!==null&&r!==lastRoute&&!keep&&document.visibilityState==='visible'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  const update=()=>{
    if(route()!==r)return; // A newer navigation won while a snapshot was pending.
    T.clear();CLEAN.splice(0).forEach(f=>f());
    const y=window.scrollY,root=$('#root');
-   root.classList.remove('page-enter');
    const v=VIEWS[r]();root.innerHTML=v;
    document.body.dataset.route=r;
    document.documentElement.lang=language;
@@ -62,20 +60,18 @@ function render(keep){
    lastRoute=r;
  };
  if(animate&&document.startViewTransition){
-   document.documentElement.classList.add('page-transition');
+   document.documentElement.classList.add('page-transition','focus-shift');
+   if(r==='login')document.documentElement.classList.add('focus-to-login');
+   if(lastRoute==='login')document.documentElement.classList.add('focus-from-login');
+   if(r==='home')document.documentElement.classList.add('focus-to-home');
+   if(lastRoute==='home')document.documentElement.classList.add('focus-from-home');
    const transition=document.startViewTransition(update);
    activeTransition=transition;
    const clear=()=>{
-     if(activeTransition===transition){activeTransition=null;document.documentElement.classList.remove('page-transition')}
+     if(activeTransition===transition){activeTransition=null;document.documentElement.classList.remove('page-transition','focus-shift','focus-to-login','focus-from-login','focus-to-home','focus-from-home')}
    };
    transition.finished.then(clear,clear);
- }else{
-   update();
-   if(animate){
-     const root=$('#root');root.classList.add('page-enter');
-     enterTimer=setTimeout(()=>root.classList.remove('page-enter'),380);
-   }
- }
+ }else update();
 }
 window.addEventListener('hashchange',()=>{S.menu=null;render()});
 window.addEventListener('popstate',()=>{

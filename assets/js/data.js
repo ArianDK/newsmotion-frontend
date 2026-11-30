@@ -134,4 +134,4 @@ function makeProject(paper,url,created){
  p.orig={scenes:clone(p.scenes),caption:clone(p.caption)};return p;
 }
 
-export {clone,ico,wordmark,flag,artSvg,IMAGES,MOTIONS,FONTS,FX,VOICES,TRACKS,LOCALIZED_LABELS,localizedData,PAPERS,BASE,sampleStory,closing,words,secs,fmt,total,chunks,hexRgba,makeProject};
+export {clone,ico,wordmark,flag,artSvg,IMAGES,MOTIONS,FONTS,FX,VOICES,TRACKS,LOCALIZED_LABELS,localizedData,PAPERS,BASE,sampleStory,closing,words,secs,fmt,total,chunks,hexRgba,makeProject,rng};

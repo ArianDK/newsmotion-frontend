@@ -31,7 +31,7 @@ class AssetParser(HTMLParser):
 class StructureTests(unittest.TestCase):
     def test_social_preview_matches_supplied_card(self):
         entry = (ROOT / "index.html").read_text(encoding="utf-8")
-        self.assertIn('property="og:title" content="NewsMotion — Video tools for Norwegian newsrooms"', entry)
+        self.assertIn('property="og:title" content="NewsMotion - For Norwegian Newsrooms"', entry)
         self.assertIn('property="og:description" content="Create, edit and publish vertical news videos from articles, images and voice."', entry)
         self.assertIn('property="og:url" content="https://ariandk.github.io/newsmotion-frontend/"', entry)
         self.assertIn('property="og:image" content="https://ariandk.github.io/newsmotion-frontend/assets/images/link-preview.jpg"', entry)

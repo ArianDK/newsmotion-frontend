@@ -242,13 +242,30 @@ test('welcome intro pre-paint gate and dismiss control are present', () => {
   assert.match(app, /startWelcomeIntro/);
 });
 
-test('navigation into or out of login never animates, while unrelated routes still can', () => {
+test('every distinct route change uses Focus Shift with reduced-motion and API fallback', () => {
   const app = readFileSync(new URL('../assets/js/app.js', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../assets/css/editorial.css', import.meta.url), 'utf8');
-  assert.match(app, /const animate=lastRoute!==null&&r!==lastRoute&&r!=='login'&&lastRoute!=='login'&&/);
-  assert.doesNotMatch(app, /page-slide|const slide=/);
-  assert.doesNotMatch(css, /slideIn|page-slide-enter|\.login-art,#root\.page-enter \.login-main/);
-  assert.match(css, /html\.page-transition::view-transition-new\(root\)/);
+  assert.match(app, /const animate=lastRoute!==null&&r!==lastRoute&&!keep&&document\.visibilityState==='visible'&&!matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches/);
+  assert.match(app, /if\(animate&&document\.startViewTransition\)\{[\s\S]*?classList\.add\('page-transition','focus-shift'\)/);
+  assert.match(app, /if\(r==='login'\)document\.documentElement\.classList\.add\('focus-to-login'\)/);
+  assert.match(app, /if\(lastRoute==='login'\)document\.documentElement\.classList\.add\('focus-from-login'\)/);
+  assert.match(app, /activeTransition\.skipTransition\(\)/);
+  assert.match(app, /document\.documentElement\.classList\.remove\('page-transition','focus-shift','focus-to-login','focus-from-login','focus-to-home','focus-from-home'\)/);
+  assert.doesNotMatch(app, /root\.classList\.add\('page-enter'\)/);
+  assert.match(css, /--page-transition-duration:550ms;--page-transition-easing:cubic-bezier\(\.22,1,\.36,1\)/);
+  assert.match(css, /html\.focus-shift::view-transition-old\(root\)/);
+  assert.match(css, /html\.focus-shift::view-transition-new\(root\)/);
+  assert.match(css, /html\.focus-shift::view-transition-old\(site-masthead\),html\.focus-shift::view-transition-new\(site-masthead\)\{animation:none/);
+  assert.match(css, /@keyframes focusShiftOut\{from\{opacity:1;transform:scale\(1\);filter:blur\(0\)\}to\{opacity:0;transform:scale\(var\(--page-transition-exit-scale\)\);filter:blur\(var\(--page-transition-blur\)\)/);
+  assert.match(css, /@keyframes focusShiftIn\{from\{opacity:0;transform:scale\(var\(--page-transition-enter-scale\)\);filter:blur\(var\(--page-transition-blur\)\)/);
+  assert.doesNotMatch(css, /pageFadeOut|pageReveal|page-enter/);
+});
+
+test('voiceover music preview uses the shared deterministic random helper', () => {
+  const app = readFileSync(new URL('../assets/js/app.js', import.meta.url), 'utf8');
+  const data = readFileSync(new URL('../assets/js/data.js', import.meta.url), 'utf8');
+  assert.match(app, /\brng\b[\s\S]*?from '\.\/data\.js'/);
+  assert.match(data, /export \{[^}]*\brng\b[^}]*\}/);
 });
 
 test('front-page sample story and animated captions follow the selected language', () => {
